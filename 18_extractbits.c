@@ -10,30 +10,34 @@ Welcome to GDB Online.
 
 #define BITS 8
 
-unsigned char toggleBits(unsigned char num, int p, int n)
+unsigned char extractBits(unsigned char num, int p, int n)
 {
-    for (int i = p; i < p + n; i++)
-    {
-        num ^= (1u << i);
-    }
-    return num;
+    unsigned int mask = (1u << n) - 1;
+
+    return (unsigned char)((num >> p) & mask);
 }
 
 void printBinary(unsigned char num)
 {
-    for (int i = BITS - 1; i >= 0; i--)
-    {
-        printf("%d", (num >> i) & 1);
-    }
+    printf("%d%d%d%d%d%d%d%d",
+           (num >> 7) & 1,
+           (num >> 6) & 1,
+           (num >> 5) & 1,
+           (num >> 4) & 1,
+           (num >> 3) & 1,
+           (num >> 2) & 1,
+           (num >> 1) & 1,
+           num & 1);
 }
 
-int main()
+int main(void)
 {
-    int input, p, n;
+    unsigned int input;
     unsigned char num, result;
+    int p, n;
 
-    printf("Enter an integer (0-255): ");
-    if (scanf("%d", &input) != 1 || input < 0 || input > 255)
+    printf("Enter a number (0-255): ");
+    if (scanf("%u", &input) != 1 || input > 255)
     {
         printf("Invalid input\n");
         return 1;
@@ -47,20 +51,21 @@ int main()
         return 1;
     }
 
-    printf("Enter the number of bits to toggle: ");
-    if (scanf("%d", &n) != 1 || n <= 0 || p + n > BITS)
+    printf("Enter the number of bits to extract: ");
+    if (scanf("%d", &n) != 1 || n <= 0 || n > BITS - p)
     {
         printf("Invalid number of bits\n");
         return 1;
     }
 
-    result = toggleBits(num, p, n);
+    result = extractBits(num, p, n);
 
-    printf("\nOriginal number: %d\t", num);
+    printf("\nOriginal number : %u\t", (unsigned)num);
     printBinary(num);
-    printf("\nAfter toggling : %d\t", result);
+    printf("\nExtracted bits  : %u\t", (unsigned)result);
     printBinary(result);
     printf("\n");
 
     return 0;
 }
+
